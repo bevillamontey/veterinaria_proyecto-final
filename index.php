@@ -1,17 +1,3 @@
-<?php require 'includes/header.php'; ?>
-<section class="hero">
- <div>
-  <h1>Tu mascota merece el mejor cuidado 🐾</h1>
-  <p>En Animal Life cuidamos la salud y el bienestar de tu mascota con atención profesional, cariño y tecnología pensada para ellos.</p>
-  <a class="btn" href="servicios.php">Ver servicios</a>
-  <a class="btn secondary" href="login.php">Ingresar al sistema</a>
- </div>
- <div class="pet-box">🐶<br><small style="font-size:18px;color:#176b87">Clínica Veterinaria</small></div>
-</section>
-<section class="section"><h2>¿Qué ofrece Animal Life?</h2><div class="cards">
- <div class="card"><div class="icon">📅</div><h3>Gestión de citas</h3><p>Agenda y coordina las citas de tu mascota de forma rápida y sencilla.</p></div>
- <div class="card"><div class="icon">🐕</div><h3>Gestión de mascotas</h3><p>Registra a tu mascota y mantén sus datos siempre actualizados.</p></div>
- <div class="card"><div class="icon">🩺</div><h3>Historial clínico</h3><p>Consulta los antecedentes y atenciones previas de tu mascota.</p></div>
- <div class="card"><div class="icon">💳</div><h3>Pagos</h3><p>Revisa el detalle de los pagos realizados por los servicios recibidos.</p></div>
-</div></section>
-<?php require 'includes/footer.php'; ?>
+<?php require 'controllers/base.php';start('Inicio',true);?>
+<section class="hero"><div><p class="eyebrow">CUIDADO VETERINARIO INTEGRAL</p><h1>Su bienestar, nuestra prioridad.</h1><p>Animal Life organiza la atención de tus mascotas, desde la solicitud de una consulta hasta el seguimiento de sus citas.</p><div class="actions"><a class="btn primary" href="<?=role()==='Propietario'?'solicitudes.php':'login.php'?>">Solicitar atención</a><a class="btn outline" href="servicios.php">Conocer servicios</a></div></div><svg class="hero-art" viewBox="0 0 220 210" role="img" aria-label="Ilustración de mascota"><circle cx="110" cy="105" r="100" fill="#bce9d9"/><ellipse cx="110" cy="159" rx="52" ry="45" fill="#bd8d62"/><ellipse cx="65" cy="84" rx="23" ry="43" fill="#925d3d" transform="rotate(20 65 84)"/><ellipse cx="153" cy="84" rx="23" ry="43" fill="#925d3d" transform="rotate(-20 153 84)"/><rect x="65" y="41" width="90" height="105" rx="42" fill="#e9c39b"/><ellipse cx="110" cy="116" rx="34" ry="26" fill="#f8e3c9"/><circle cx="89" cy="83" r="5" fill="#24352d"/><circle cx="131" cy="83" r="5" fill="#24352d"/><ellipse cx="110" cy="105" rx="11" ry="8" fill="#24352d"/><path d="M110 112v7m-13 0q13 13 26 0" fill="none" stroke="#24352d" stroke-width="3"/><rect x="72" y="146" width="76" height="12" rx="6" fill="#0f766e"/><circle cx="110" cy="166" r="9" fill="#e8b85a"/></svg></section>
+<section class="section"><h2>Servicios veterinarios</h2><div class="grid"><?php foreach(all('SELECT * FROM servicios WHERE activo=1 ORDER BY nombre LIMIT 4') as $s):?><article class="card"><p class="eyebrow">CUIDADO ANIMAL</p><h3><?=e($s['nombre'])?></h3><p><?=e($s['descripcion'])?></p><small><?=money($s['precio'])?> referencial · <?=e($s['duracion'])?> min</small></article><?php endforeach;?></div></section><section class="card" id="contacto"><h2>Coordina una atención</h2><p>Inicia sesión para enviar una solicitud. La recepción confirmará la fecha y hora disponibles.</p><p class="muted">Los datos reales de dirección, teléfono y horario de la clínica están pendientes de confirmación.</p></section><?php finishPage();?>

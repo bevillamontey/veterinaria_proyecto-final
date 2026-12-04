@@ -1,111 +1,22 @@
-CREATE DATABASE IF NOT EXISTS animal_life CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE animal_life;
-
-CREATE TABLE roles (
-  id_rol INT AUTO_INCREMENT PRIMARY KEY,
-  nombre VARCHAR(50) NOT NULL UNIQUE
-);
-
-CREATE TABLE usuarios (
-  id_usuario INT AUTO_INCREMENT PRIMARY KEY,
-  nombre VARCHAR(100) NOT NULL,
-  correo VARCHAR(100) UNIQUE NOT NULL,
-  contrasena VARCHAR(255) NOT NULL,
-  id_rol INT NOT NULL,
-  estado TINYINT(1) DEFAULT 1,
-  FOREIGN KEY (id_rol) REFERENCES roles(id_rol)
-);
-
-CREATE TABLE propietarios (
-  id_propietario INT AUTO_INCREMENT PRIMARY KEY,
-  nombre VARCHAR(100) NOT NULL,
-  dni VARCHAR(15) UNIQUE NOT NULL,
-  telefono VARCHAR(20),
-  correo VARCHAR(100),
-  direccion VARCHAR(150)
-);
-
-CREATE TABLE mascotas (
-  id_mascota INT AUTO_INCREMENT PRIMARY KEY,
-  nombre VARCHAR(80) NOT NULL,
-  especie VARCHAR(50),
-  raza VARCHAR(50),
-  edad INT,
-  id_propietario INT NOT NULL,
-  FOREIGN KEY (id_propietario) REFERENCES propietarios(id_propietario) ON DELETE CASCADE
-);
-
-CREATE TABLE solicitudes (
-  id_solicitud INT AUTO_INCREMENT PRIMARY KEY,
-  id_mascota INT NOT NULL,
-  motivo VARCHAR(255),
-  estado ENUM('Pendiente','Aceptada','Rechazada') DEFAULT 'Pendiente',
-  fecha DATETIME DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (id_mascota) REFERENCES mascotas(id_mascota) ON DELETE CASCADE
-);
-
-CREATE TABLE citas (
-  id_cita INT AUTO_INCREMENT PRIMARY KEY,
-  id_mascota INT NOT NULL,
-  fecha DATE NOT NULL,
-  hora TIME NOT NULL,
-  estado ENUM('Programada','Confirmada','Atendida','Cancelada') DEFAULT 'Programada',
-  FOREIGN KEY (id_mascota) REFERENCES mascotas(id_mascota) ON DELETE CASCADE
-);
-
-CREATE TABLE atenciones (
-  id_atencion INT AUTO_INCREMENT PRIMARY KEY,
-  id_mascota INT NOT NULL,
-  id_usuario INT NOT NULL,
-  diagnostico TEXT,
-  tratamiento TEXT,
-  observaciones TEXT,
-  fecha DATETIME DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (id_mascota) REFERENCES mascotas(id_mascota) ON DELETE CASCADE,
-  FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
-);
-
-CREATE TABLE pagos (
-  id_pago INT AUTO_INCREMENT PRIMARY KEY,
-  id_propietario INT NOT NULL,
-  concepto VARCHAR(150),
-  monto DECIMAL(10,2),
-  metodo VARCHAR(30),
-  fecha DATETIME DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (id_propietario) REFERENCES propietarios(id_propietario) ON DELETE CASCADE
-);
-
--- Roles
-INSERT INTO roles (nombre) VALUES ('Administrador'),('Recepcionista'),('Veterinario'),('Propietario');
-
-
-INSERT INTO usuarios (nombre, correo, contrasena, id_rol) VALUES
-('Administrador', 'admin@animallife.com', 'admin123', 1),
-('Ana García', 'recepcion@animallife.com', 'recepcion123', 2),
-('Dr. Carlos Torres', 'veterinario@animallife.com', 'vet123', 3),
-('María López', 'propietario@animallife.com', 'prop123', 4);
-
--- Datos de prueba
-INSERT INTO propietarios (nombre, dni, telefono, correo, direccion) VALUES
-('María López', '12345678', '987 654 321', 'maria@email.com', 'Av. Lima 123'),
-('Juan Pérez', '87654321', '965 123 456', 'juan@email.com', 'Calle Tacna 456');
-
-INSERT INTO mascotas (nombre, especie, raza, edad, id_propietario) VALUES
-('Max', 'Perro', 'Labrador', 3, 1),
-('Luna', 'Gato', 'Siamesa', 2, 2);
-
-INSERT INTO solicitudes (id_mascota, motivo, estado) VALUES
-(1, 'Control general', 'Pendiente'),
-(2, 'Vacunación', 'Aceptada');
-
-INSERT INTO citas (id_mascota, fecha, hora, estado) VALUES
-(1, '2026-10-10', '09:00:00', 'Confirmada'),
-(2, '2026-10-10', '11:00:00', 'Pendiente');
-
-INSERT INTO atenciones (id_mascota, id_usuario, diagnostico, tratamiento, observaciones) VALUES
-(1, 3, 'Gastritis leve', 'Dieta y control', 'Reposo 3 días'),
-(2, 3, 'Control general', 'Seguimiento', 'Sin novedad');
-
-INSERT INTO pagos (id_propietario, concepto, monto, metodo) VALUES
-(1, 'Consulta veterinaria', 80.00, 'Yape'),
-(2, 'Vacunación', 60.00, 'Efectivo');
+-- Instalación nueva. No modifica la base animal_life original.
+CREATE DATABASE IF NOT EXISTS animal_life_v2 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE animal_life_v2;
+CREATE TABLE roles (id_rol INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(50) NOT NULL UNIQUE) ENGINE=InnoDB;
+CREATE TABLE propietarios (id_propietario INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(100) NOT NULL, dni CHAR(8) NOT NULL UNIQUE, telefono VARCHAR(20), correo VARCHAR(100), direccion VARCHAR(150), activo BOOLEAN NOT NULL DEFAULT 1, creado DATETIME DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB;
+CREATE TABLE usuarios (id_usuario INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(100) NOT NULL, correo VARCHAR(100) NOT NULL UNIQUE, contrasena VARCHAR(255) NOT NULL, id_rol INT NOT NULL, id_propietario INT UNIQUE NULL, estado BOOLEAN NOT NULL DEFAULT 1, creado DATETIME DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(id_rol) REFERENCES roles(id_rol), FOREIGN KEY(id_propietario) REFERENCES propietarios(id_propietario)) ENGINE=InnoDB;
+CREATE TABLE mascotas (id_mascota INT AUTO_INCREMENT PRIMARY KEY, id_propietario INT NOT NULL, nombre VARCHAR(80) NOT NULL, especie VARCHAR(50) NOT NULL, raza VARCHAR(50), fecha_nacimiento DATE NULL, edad_estimada INT NULL, sexo ENUM('Macho','Hembra','Desconocido') NOT NULL DEFAULT 'Desconocido', esterilizado ENUM('Sí','No','Desconocido') NOT NULL DEFAULT 'Desconocido', alergias TEXT, foto MEDIUMBLOB NULL, foto_tipo VARCHAR(30) NULL, activo BOOLEAN NOT NULL DEFAULT 1, FOREIGN KEY(id_propietario) REFERENCES propietarios(id_propietario)) ENGINE=InnoDB;
+CREATE TABLE servicios (id_servicio INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(100) NOT NULL UNIQUE, descripcion VARCHAR(500) NOT NULL, precio DECIMAL(10,2) NOT NULL CHECK(precio>=0), duracion INT NOT NULL CHECK(duracion BETWEEN 5 AND 480), activo BOOLEAN NOT NULL DEFAULT 1) ENGINE=InnoDB;
+CREATE TABLE solicitudes (id_solicitud INT AUTO_INCREMENT PRIMARY KEY, id_mascota INT NOT NULL, id_servicio INT NOT NULL, motivo VARCHAR(255) NOT NULL, fecha_preferida DATE NULL, estado ENUM('Pendiente','Aceptada','Rechazada') NOT NULL DEFAULT 'Pendiente', fecha DATETIME DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(id_mascota) REFERENCES mascotas(id_mascota), FOREIGN KEY(id_servicio) REFERENCES servicios(id_servicio)) ENGINE=InnoDB;
+CREATE TABLE citas (id_cita INT AUTO_INCREMENT PRIMARY KEY, id_mascota INT NOT NULL, id_servicio INT NOT NULL, id_veterinario INT NOT NULL, id_solicitud INT UNIQUE NULL, fecha DATE NOT NULL, hora TIME NOT NULL, duracion INT NOT NULL CHECK(duracion BETWEEN 5 AND 480), estado ENUM('Programada','Confirmada','Atendida','Cancelada') NOT NULL DEFAULT 'Programada', FOREIGN KEY(id_mascota) REFERENCES mascotas(id_mascota), FOREIGN KEY(id_servicio) REFERENCES servicios(id_servicio), FOREIGN KEY(id_veterinario) REFERENCES usuarios(id_usuario), FOREIGN KEY(id_solicitud) REFERENCES solicitudes(id_solicitud), INDEX idx_agenda(id_veterinario,fecha,hora)) ENGINE=InnoDB;
+CREATE TABLE atenciones (id_atencion INT AUTO_INCREMENT PRIMARY KEY, id_cita INT UNIQUE NOT NULL, motivo VARCHAR(255) NOT NULL, peso DECIMAL(6,2) NULL CHECK(peso>0), temperatura DECIMAL(4,1) NULL CHECK(temperatura BETWEEN 20 AND 50), diagnostico TEXT NOT NULL, tratamiento TEXT NOT NULL, observaciones TEXT, proximo_control DATE NULL, costo DECIMAL(10,2) NOT NULL CHECK(costo>=0), fecha DATETIME DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(id_cita) REFERENCES citas(id_cita)) ENGINE=InnoDB;
+CREATE TABLE pagos (id_pago INT AUTO_INCREMENT PRIMARY KEY, id_atencion INT NOT NULL, id_usuario INT NOT NULL, monto DECIMAL(10,2) NOT NULL CHECK(monto>0), metodo ENUM('Efectivo','Yape','Plin','Tarjeta','Transferencia') NOT NULL, referencia VARCHAR(100), estado ENUM('Registrado','Anulado') NOT NULL DEFAULT 'Registrado', motivo_anulacion VARCHAR(255), fecha DATETIME DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(id_atencion) REFERENCES atenciones(id_atencion), FOREIGN KEY(id_usuario) REFERENCES usuarios(id_usuario)) ENGINE=InnoDB;
+INSERT INTO roles(nombre) VALUES ('Administrador'),('Recepcionista'),('Veterinario'),('Propietario');
+INSERT INTO propietarios(nombre,dni,telefono,correo) VALUES ('María López','12345678','987654321','maria@example.com'),('Juan Pérez','87654321','965123456','juan@example.com');
+INSERT INTO mascotas(id_propietario,nombre,especie,raza,edad_estimada,sexo) VALUES (1,'Max','Perro','Labrador',3,'Macho'),(2,'Luna','Gato','Siamés',2,'Hembra');
+INSERT INTO servicios(nombre,descripcion,precio,duracion) VALUES ('Consulta general','Evaluación clínica de la mascota',50,30),('Vacunación','Atención preventiva según evaluación veterinaria',60,20),('Desparasitación','Control de parásitos según indicación profesional',35,15),('Control veterinario','Seguimiento de la salud de la mascota',40,30);
+INSERT INTO usuarios(nombre,correo,contrasena,id_rol,id_propietario) VALUES ('Administrador','admin@animallife.com','$2y$12$0.uRmK2kOWEXhoC53pwBr.Nh8rTd9XR5BuvmT2pvvCAqn0vCuJEA2',1,NULL);
+INSERT INTO usuarios(nombre,correo,contrasena,id_rol,id_propietario) VALUES ('Ana García','recepcion@animallife.com','$2y$12$98dmRZ8yUmyLbMsKY9tY/.73L/iKGsZjzxiAW8Lw6XxnZFUGSmceC',2,NULL);
+INSERT INTO usuarios(nombre,correo,contrasena,id_rol,id_propietario) VALUES ('Dr. Carlos Torres','veterinario@animallife.com','$2y$12$bqXDnhJoOqzd518r73sZsu9mewQ6SSB0Pi90KZsNiwhy.t8q.MSnK',3,NULL);
+INSERT INTO usuarios(nombre,correo,contrasena,id_rol,id_propietario) VALUES ('María López','propietario@animallife.com','$2y$12$pNvemMNWRciZzIsRTo/czOFU6gxVYONRbTTmIq/j3zZ1ssDBisBPS',4,1);
+INSERT INTO usuarios(nombre,correo,contrasena,id_rol,id_propietario) VALUES ('Juan Pérez','juan@animallife.com','$2y$12$.wFaUUj2PeICY1UB6rcpeu8RlEhaPmFBvH1xKJhHUSzUURuRPVsrW',4,2);
+INSERT INTO solicitudes(id_mascota,id_servicio,motivo,fecha_preferida) VALUES (1,1,'Control general',CURRENT_DATE + INTERVAL 1 DAY),(2,2,'Vacunación',CURRENT_DATE + INTERVAL 2 DAY);
